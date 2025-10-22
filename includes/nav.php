@@ -1,19 +1,15 @@
 <?php
-// Compte les articles dans le panier
 $cart_count = 0;
 if (isset($_SESSION['user_id'])) {
-    // Utilisateur connecté : compter uniquement les articles liés à user_id
     $stmt = $pdo->prepare("SELECT SUM(quantity) as total FROM cart WHERE user_id = ?");
     $stmt->execute([$_SESSION['user_id']]);
     $cart_count = $stmt->fetch(PDO::FETCH_ASSOC)['total'] ?? 0;
 } elseif (isset($_SESSION['session_id'])) {
-    // Utilisateur non connecté : compter les articles liés à session_id
     $stmt = $pdo->prepare("SELECT SUM(quantity) as total FROM cart WHERE session_id = ?");
     $stmt->execute([$_SESSION['session_id']]);
     $cart_count = $stmt->fetch(PDO::FETCH_ASSOC)['total'] ?? 0;
 }
 
-// Récupère l'email de l'utilisateur connecté, si applicable
 $user_email = '';
 if (isset($_SESSION['user_id'])) {
     $stmt = $pdo->prepare('SELECT email FROM users WHERE id = ?');
@@ -23,7 +19,6 @@ if (isset($_SESSION['user_id'])) {
 }
 ?>
 
-<!-- Barre de navigation commune à toutes les pages -->
 <nav>
     <div class="logo">Mon E-commerce</div>
     <ul>

@@ -1,37 +1,29 @@
 <?php
-// Démarre la session
 session_start();
 
-// Génère un session_id unique si non défini
 if (!isset($_SESSION['session_id'])) {
     $_SESSION['session_id'] = session_id();
 }
 
-// Inclut la connexion à la base de données
 include 'db_connect.php';
 
-// Récupère l'ID du produit depuis l'URL
 $product_id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 $stmt = $pdo->prepare('SELECT * FROM products WHERE id = ?');
 $stmt->execute([$product_id]);
 $product = $stmt->fetch(PDO::FETCH_ASSOC);
 
-// Gère l'ajout au panier
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_to_cart']) && $product) {
     $identifier = isset($_SESSION['user_id']) ? $_SESSION['user_id'] : $_SESSION['session_id'];
     $field = isset($_SESSION['user_id']) ? 'user_id' : 'session_id';
     
-    // Vérifie si le produit est déjà dans le panier
     $stmt = $pdo->prepare("SELECT * FROM cart WHERE $field = ? AND product_id = ?");
     $stmt->execute([$identifier, $product_id]);
     $cart_item = $stmt->fetch(PDO::FETCH_ASSOC);
     
     if ($cart_item) {
-        // Met à jour la quantité
         $stmt = $pdo->prepare("UPDATE cart SET quantity = quantity + 1 WHERE id = ?");
         $stmt->execute([$cart_item['id']]);
     } else {
-        // Ajoute un nouvel article
         $stmt = $pdo->prepare("INSERT INTO cart ($field, product_id, quantity) VALUES (?, ?, 1)");
         $stmt->execute([$identifier, $product_id]);
     }
@@ -40,7 +32,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_to_cart']) && $pr
     exit;
 }
 
-// Compte les articles dans le panier
 $cart_count = 0;
 if (isset($_SESSION['user_id'])) {
     $stmt = $pdo->prepare("SELECT SUM(quantity) as total FROM cart WHERE user_id = ?");
@@ -62,10 +53,8 @@ if (isset($_SESSION['user_id'])) {
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <!-- Inclut la barre de navigation -->
     <?php include 'includes/nav.php'; ?>
 
-    <!-- Détails du produit -->
     <section class="product-details">
         <?php if ($product): ?>
             <?php if (!empty($product['image'])): ?>

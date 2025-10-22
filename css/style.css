@@ -154,8 +154,8 @@ nav ul li a:hover {
 }
 
 .category-list, .product-list {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 20px;
 }
 
@@ -282,4 +282,82 @@ nav ul li a:hover {
     .header p {
         font-size: 1em;
     }
+}
+
+/* Improved responsive breakpoints (mobile-first) */
+@media (min-width: 601px) and (max-width: 1023px) {
+    /* Tablet layout tweaks */
+    .header {
+        padding: 50px 20px;
+    }
+
+    .header h1 {
+        font-size: 2.2em;
+    }
+
+    .categories, .products, .product-details {
+        padding: 18px;
+    }
+
+    nav ul {
+        gap: 10px;
+    }
+}
+
+@media (min-width: 1024px) {
+    /* Desktop: allow wider content and subtle spacing increases */
+    .categories, .products, .product-details {
+        max-width: 1300px;
+        padding: 30px;
+    }
+
+    .header h1 {
+        font-size: 3.5em;
+    }
+}
+
+/* Accessibility / small-screen usability tweaks */
+.product-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.product-item .product-info {
+    flex: 1 1 auto;
+}
+
+.product-image {
+    width: 100%;
+    height: auto;
+    max-height: 220px;
+    object-fit: cover;
+}
+
+/* Navigation improvements: allow wrapping and a simple collapsed state class
+   If you want a hamburger menu, add JS to toggle `.nav-collapsed` on `nav` */
+nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+nav.nav-collapsed ul {
+    display: none; /* intended to be toggled by JS for mobile */
+}
+
+/* Forms and buttons scale on small screens */
+.contact-form form, .checkout-form form, .login-form form {
+    padding: 16px;
+}
+
+.btn, .cta-button {
+    width: auto;
+    white-space: nowrap;
+}
+
+/* Reduce header video load on very small screens by hiding it if desired */
+@media (max-width: 420px) {
+    .header-video { display: none; }
+    .header { padding: 20px 10px; }
 }

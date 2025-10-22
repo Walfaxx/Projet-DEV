@@ -1,11 +1,8 @@
 <?php
-// Démarre la session
 session_start();
 
-// Inclut la connexion à la base de données
 include 'db_connect.php';
 
-// Compte les articles dans le panier
 $cart_count = 0;
 if (isset($_SESSION['user_id'])) {
     $stmt = $pdo->prepare("SELECT SUM(quantity) as total FROM cart WHERE user_id = ?");
@@ -17,22 +14,18 @@ if (isset($_SESSION['user_id'])) {
     $cart_count = $stmt->fetch(PDO::FETCH_ASSOC)['total'] ?? 0;
 }
 
-// Vérifie si une catégorie spécifique est demandée
 $category_id = isset($_GET['cat']) ? $_GET['cat'] : '';
 
-// Si aucune catégorie n'est spécifiée, afficher toutes les catégories
 if (empty($category_id)) {
     $stmt = $pdo->query('SELECT * FROM categories');
     $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
     $page_title = 'Toutes les catégories';
 } else {
-    // Récupère la catégorie spécifique
     $stmt = $pdo->prepare('SELECT * FROM categories WHERE id = ?');
     $stmt->execute([$category_id]);
     $category = $stmt->fetch(PDO::FETCH_ASSOC);
     $page_title = $category ? htmlspecialchars($category['name']) : 'Catégorie inconnue';
 
-    // Récupère les produits de la catégorie
     $stmt = $pdo->prepare('SELECT * FROM products WHERE category_id = ?');
     $stmt->execute([$category_id]);
     $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -48,14 +41,11 @@ if (empty($category_id)) {
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <!-- Inclut la barre de navigation -->
     <?php include 'includes/nav.php'; ?>
 
-    <!-- Section des catégories ou produits -->
     <section class="categories">
         <h2><?php echo $page_title; ?></h2>
         <?php if (empty($category_id)): ?>
-            <!-- Afficher toutes les catégories -->
             <div class="category-list">
                 <?php if (empty($categories)): ?>
                     <p>Aucune catégorie disponible.</p>
@@ -74,7 +64,6 @@ if (empty($category_id)) {
                 <?php endif; ?>
             </div>
         <?php else: ?>
-            <!-- Afficher les produits de la catégorie -->
             <div class="product-list">
                 <?php if (empty($products)): ?>
                     <p>Aucun produit dans cette catégorie. Vérifiez que des produits existent dans la base de données pour category_id = <?php echo htmlspecialchars($category_id); ?>.</p>

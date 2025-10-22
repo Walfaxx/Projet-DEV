@@ -31,10 +31,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['send_message'])) {
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <!-- Inclut la barre de navigation -->
     <?php include 'includes/nav.php'; ?>
 
-    <!-- Formulaire de contact -->
     <section class="contact-form">
         <h2>Nous contacter</h2>
         <?php if ($message_sent): ?>

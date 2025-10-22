@@ -1,15 +1,11 @@
 <?php
-// Démarre la session
 session_start();
 
-// Inclut la connexion à la base de données
 include 'db_connect.php';
 
-// Récupère les catégories
 $stmt = $pdo->query('SELECT * FROM categories');
 $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-// Compte les articles dans le panier
 $cart_count = 0;
 if (isset($_SESSION['user_id'])) {
     $stmt = $pdo->prepare("SELECT SUM(quantity) as total FROM cart WHERE user_id = ?");
@@ -31,15 +27,12 @@ if (isset($_SESSION['user_id'])) {
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <!-- Inclut la barre de navigation -->
     <?php include 'includes/nav.php'; ?>
 
-    <!-- Message de déconnexion -->
     <?php if (isset($_GET['logout']) && $_GET['logout'] == 1): ?>
         <p class="success">Vous avez été déconnecté avec succès.</p>
     <?php endif; ?>
 
-    <!-- En-tête avec fond cyber -->
     <header class="header">
         <div class="header-content">
             <h1>_CYBER_SHOP_</h1>
@@ -48,7 +41,6 @@ if (isset($_SESSION['user_id'])) {
         </div>
     </header>
 
-    <!-- Section des catégories en vedette -->
     <section class="categories">
         <h2>Nos Catégories</h2>
         <div class="category-list">

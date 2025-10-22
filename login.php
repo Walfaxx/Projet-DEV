@@ -1,30 +1,23 @@
 <?php
-// Démarre la session
 session_start();
 
-// Génère un session_id unique si non défini
 if (!isset($_SESSION['session_id'])) {
     $_SESSION['session_id'] = session_id();
 }
 
-// Inclut la connexion à la base de données
 include 'db_connect.php';
 
-// Compte les articles dans le panier
 $cart_count = 0;
 if (isset($_SESSION['user_id'])) {
-    // Utilisateur connecté : compter uniquement les articles liés à user_id
     $stmt = $pdo->prepare("SELECT SUM(quantity) as total FROM cart WHERE user_id = ?");
     $stmt->execute([$_SESSION['user_id']]);
     $cart_count = $stmt->fetch(PDO::FETCH_ASSOC)['total'] ?? 0;
 } elseif (isset($_SESSION['session_id'])) {
-    // Utilisateur non connecté : compter les articles liés à session_id
     $stmt = $pdo->prepare("SELECT SUM(quantity) as total FROM cart WHERE session_id = ?");
     $stmt->execute([$_SESSION['session_id']]);
     $cart_count = $stmt->fetch(PDO::FETCH_ASSOC)['total'] ?? 0;
 }
 
-// Gère la connexion
 $login_error = false;
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
     $email = $_POST['email'];
@@ -37,31 +30,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['isLoggedIn'] = true;
         
-        // Transférer et fusionner le panier de session_id à user_id
         if (isset($_SESSION['session_id'])) {
-            // Récupérer les articles du panier temporaire (session_id)
             $stmt = $pdo->prepare('SELECT product_id, quantity FROM cart WHERE session_id = ?');
             $stmt->execute([$_SESSION['session_id']]);
             $temp_cart = $stmt->fetchAll(PDO::FETCH_ASSOC);
             
             foreach ($temp_cart as $item) {
-                // Vérifier si le produit existe déjà dans le panier de l'utilisateur
                 $stmt = $pdo->prepare('SELECT * FROM cart WHERE user_id = ? AND product_id = ?');
                 $stmt->execute([$user['id'], $item['product_id']]);
                 $existing_item = $stmt->fetch(PDO::FETCH_ASSOC);
                 
                 if ($existing_item) {
-                    // Fusionner : additionner les quantités
                     $stmt = $pdo->prepare('UPDATE cart SET quantity = quantity + ? WHERE id = ?');
                     $stmt->execute([$item['quantity'], $existing_item['id']]);
                 } else {
-                    // Transférer : insérer comme nouvel article
                     $stmt = $pdo->prepare('INSERT INTO cart (user_id, product_id, quantity) VALUES (?, ?, ?)');
                     $stmt->execute([$user['id'], $item['product_id'], $item['quantity']]);
                 }
             }
             
-            // Supprimer le panier temporaire (session_id)
             $stmt = $pdo->prepare('DELETE FROM cart WHERE session_id = ?');
             $stmt->execute([$_SESSION['session_id']]);
         }
@@ -74,7 +61,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['login'])) {
     }
 }
 
-// Gère l'inscription
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register'])) {
     $email = $_POST['reg-email'];
     $password = password_hash($_POST['reg-password'], PASSWORD_DEFAULT);
@@ -85,31 +71,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register'])) {
         $_SESSION['user_id'] = $user_id;
         $_SESSION['isLoggedIn'] = true;
         
-        // Transférer et fusionner le panier de session_id à user_id
         if (isset($_SESSION['session_id'])) {
-            // Récupérer les articles du panier temporaire
             $stmt = $pdo->prepare('SELECT product_id, quantity FROM cart WHERE session_id = ?');
             $stmt->execute([$_SESSION['session_id']]);
             $temp_cart = $stmt->fetchAll(PDO::FETCH_ASSOC);
             
             foreach ($temp_cart as $item) {
-                // Vérifier si le produit existe déjà dans le panier de l'utilisateur
                 $stmt = $pdo->prepare('SELECT * FROM cart WHERE user_id = ? AND product_id = ?');
                 $stmt->execute([$user_id, $item['product_id']]);
                 $existing_item = $stmt->fetch(PDO::FETCH_ASSOC);
                 
                 if ($existing_item) {
-                    // Fusionner : additionner les quantités
                     $stmt = $pdo->prepare('UPDATE cart SET quantity = quantity + ? WHERE id = ?');
                     $stmt->execute([$item['quantity'], $existing_item['id']]);
                 } else {
-                    // Transférer : insérer comme nouvel article
                     $stmt = $pdo->prepare('INSERT INTO cart (user_id, product_id, quantity) VALUES (?, ?, ?)');
                     $stmt->execute([$user_id, $item['product_id'], $item['quantity']]);
                 }
             }
             
-            // Supprimer le panier temporaire
             $stmt = $pdo->prepare('DELETE FROM cart WHERE session_id = ?');
             $stmt->execute([$_SESSION['session_id']]);
         }
@@ -117,8 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register'])) {
         header('Location: index.php');
         exit;
     } catch (PDOException $e) {
-        $login_error = true; // En cas d'email déjà utilisé
-    }
+        $login_error = true; 
 }
 ?>
 
@@ -131,10 +110,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register'])) {
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <!-- Inclut la barre de navigation -->
     <?php include 'includes/nav.php'; ?>
 
-    <!-- Formulaire de connexion/inscription -->
     <section class="login-form">
         <h2>Connexion</h2>
         <?php if ($login_error): ?>

@@ -1,14 +1,10 @@
 <?php
-// Démarre la session
 session_start();
 
-// Inclut la connexion à la base de données
 include 'db_connect.php';
 
-// Gère la suppression d'un article du panier
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['remove_item'])) {
     $cart_item_id = (int)$_POST['cart_item_id'];
-    // Vérifie que l'article appartient à l'utilisateur ou à la session
     if (isset($_SESSION['user_id'])) {
         $stmt = $pdo->prepare('DELETE FROM cart WHERE id = ? AND user_id = ?');
         $stmt->execute([$cart_item_id, $_SESSION['user_id']]);
@@ -16,16 +12,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['remove_item'])) {
         $stmt = $pdo->prepare('DELETE FROM cart WHERE id = ? AND session_id = ?');
         $stmt->execute([$cart_item_id, $_SESSION['session_id']]);
     }
-    // Redirige avec un message de confirmation
     header('Location: cart.php?removed=1');
     exit;
 }
 
-// Compte les articles dans le panier et calcule le total
 $cart_items = [];
 $total = 0;
 if (isset($_SESSION['user_id'])) {
-    // Utilisateur connecté : récupérer les articles liés à user_id
     $stmt = $pdo->prepare("
         SELECT c.*, p.name, p.price 
         FROM cart c 
@@ -35,7 +28,6 @@ if (isset($_SESSION['user_id'])) {
     $stmt->execute([$_SESSION['user_id']]);
     $cart_items = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } elseif (isset($_SESSION['session_id'])) {
-    // Utilisateur non connecté : récupérer les articles liés à session_id
     $stmt = $pdo->prepare("
         SELECT c.*, p.name, p.price 
         FROM cart c 
@@ -61,10 +53,8 @@ $cart_count = count($cart_items) > 0 ? array_sum(array_column($cart_items, 'quan
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <!-- Inclut la barre de navigation -->
     <?php include 'includes/nav.php'; ?>
 
-    <!-- Contenu du panier -->
     <section class="cart">
         <h2>Votre Panier</h2>
         <?php if (isset($_GET['removed']) && $_GET['removed'] == 1): ?>
