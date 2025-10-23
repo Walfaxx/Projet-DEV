@@ -16,10 +16,70 @@ if (isset($_SESSION['user_id'])) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['complete_order'])) {
-    $stmt = $pdo->prepare('DELETE FROM cart WHERE user_id = ?');
-    $stmt->execute([$_SESSION['user_id']]);
-    header('Location: index.php?order_completed=1');
-    exit;
+    // Validate required fields
+    $shipping_address = trim($_POST['shipping-address'] ?? '');
+    $shipping_city = trim($_POST['shipping-city'] ?? '');
+    $billing_address = trim($_POST['billing-address'] ?? '');
+    $billing_city = trim($_POST['billing-city'] ?? '');
+
+    if (empty($shipping_address) || empty($shipping_city) || empty($billing_address) || empty($billing_city)) {
+        $error = 'Veuillez remplir toutes les adresses.';
+    } else {
+        try {
+            // Begin transaction
+            $pdo->beginTransaction();
+
+            // Fetch cart items for user (include product name and price)
+            $stmt = $pdo->prepare('SELECT c.product_id, c.quantity, p.price, p.name FROM cart c JOIN products p ON c.product_id = p.id WHERE c.user_id = ?');
+            $stmt->execute([$_SESSION['user_id']]);
+            $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+            if (empty($items)) {
+                throw new Exception('Votre panier est vide.');
+            }
+
+            // Calculate total
+            $total = 0.00;
+            foreach ($items as $it) {
+                $total += $it['price'] * $it['quantity'];
+            }
+
+            // product_names column removed from DB; we don't build it anymore
+
+            // Get user email
+            $user_email = null;
+            if (isset($_SESSION['user_id'])) {
+                $stmtU = $pdo->prepare('SELECT email FROM users WHERE id = ?');
+                $stmtU->execute([$_SESSION['user_id']]);
+                $u = $stmtU->fetch(PDO::FETCH_ASSOC);
+                $user_email = $u ? $u['email'] : null;
+            }
+
+            // Insert order with prix and user_email
+            $stmt = $pdo->prepare('INSERT INTO orders (user_id, prix, user_email, shipping_address, shipping_city, billing_address, billing_city) VALUES (?, ?, ?, ?, ?, ?, ?)');
+            $stmt->execute([$_SESSION['user_id'], $total, $user_email, $shipping_address, $shipping_city, $billing_address, $billing_city]);
+            $order_id = $pdo->lastInsertId();
+
+                // Insert each product of the order into products_orders
+                $stmtPO = $pdo->prepare('INSERT INTO products_orders (order_id, product_id, product_name, quantity, unit_price) VALUES (?, ?, ?, ?, ?)');
+                foreach ($items as $it) {
+                    $stmtPO->execute([$order_id, $it['product_id'], $it['name'], $it['quantity'], $it['price']]);
+                }
+
+            // Clear user's cart
+            $stmt = $pdo->prepare('DELETE FROM cart WHERE user_id = ?');
+            $stmt->execute([$_SESSION['user_id']]);
+
+            $pdo->commit();
+
+            // Redirect to order success page
+            header('Location: order_success.php?order_id=' . $order_id);
+            exit;
+        } catch (Exception $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            $error = 'Une erreur est survenue lors de la création de la commande : ' . $e->getMessage();
+        }
+    }
 }
 ?>
 

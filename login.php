@@ -98,6 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['register'])) {
         exit;
     } catch (PDOException $e) {
         $login_error = true; 
+    }
 }
 ?>
 

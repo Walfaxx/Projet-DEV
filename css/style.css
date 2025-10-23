@@ -207,7 +207,7 @@ nav ul li a:hover {
 /* Formulaires */
 .contact-form form, .checkout-form form, .login-form form {
     background-color: rgba(0, 0, 0, 0.8);
-    padding: 20px;
+    padding: 20px; 
     border: 1px solid rgb(255, 0, 0);
     box-shadow: 0 0 15px rgba(255, 0, 0, 0.2);
     color: #fff;
@@ -360,4 +360,81 @@ nav.nav-collapsed ul {
 @media (max-width: 420px) {
     .header-video { display: none; }
     .header { padding: 20px 10px; }
+}
+
+/* Order success styles */
+.order-success {
+    max-width: 900px;
+    margin: 36px auto;
+    background: linear-gradient(180deg, rgba(6,6,6,0.9), rgba(12,12,12,0.85));
+    border: 1px solid rgba(255,0,0,0.18);
+    padding: 28px;
+    color: #fff;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+    border-radius: 10px;
+    position: relative;
+    overflow: visible;
+}
+
+/* Big check badge */
+.order-success h2 {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 1.8rem;
+    margin: 0 0 12px 0;
+    color: #b6ffb6;
+    letter-spacing: 1px;
+}
+
+.order-success h2::before {
+    content: "\2713"; /* check mark */
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    background: radial-gradient(circle at 30% 30%, #9aff9a, #0f0); 
+    color: #002200;
+    font-weight: 700;
+    font-size: 30px;
+    border-radius: 50%;
+    box-shadow: 0 4px 18px rgba(0,255,0,0.12), 0 0 24px rgba(0,255,0,0.06) inset;
+    transform: translateY(-6px);
+    animation: pop 0.7s ease;
+}
+
+@keyframes pop {
+    0% { transform: scale(0.6) translateY(-6px); opacity: 0; }
+    60% { transform: scale(1.08) translateY(-6px); opacity: 1; }
+    100% { transform: scale(1) translateY(-6px); }
+}
+
+.order-success .meta { display: flex; gap: 20px; flex-wrap: wrap; margin: 14px 0; }
+.order-success .meta .item { background: rgba(255,255,255,0.02); padding: 12px; border-radius: 6px; border: 1px solid rgba(255,0,0,0.06); min-width: 180px; }
+.order-success .meta .item strong { display:block; color:#0ff; margin-bottom:6px; }
+
+.order-success p { margin: 8px 0; color: #ddd; }
+
+.order-success h3 { margin: 18px 0 8px 0; color: #9ef; }
+
+.order-success .addresses { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.order-success .addresses p { background: rgba(255,255,255,0.02); padding: 10px; border-radius:6px; border:1px solid rgba(255,0,0,0.04); }
+
+.order-success .btn {
+    margin-top: 18px; 
+    padding: 12px 20px;
+    background: linear-gradient(90deg,#ff3b3b,#ff6b6b);
+    color: #fff;
+    border-radius: 6px;
+    box-shadow: 0 6px 20px rgba(255,0,0,0.12);
+    border: none;
+    text-transform: uppercase;
+}
+.order-success .btn:hover { box-shadow: 0 8px 26px rgba(255,0,0,0.18); }
+
+@media (max-width: 700px) {
+    .order-success { padding: 18px; margin: 14px; }
+    .order-success .addresses { grid-template-columns: 1fr; }
+    .order-success h2::before { width:48px; height:48px; font-size:26px; }
 }
